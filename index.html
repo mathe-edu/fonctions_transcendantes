@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tome 7 : Fonctions transcendantes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500&display=swap" rel="stylesheet">
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+    svg: { fontCache: 'global' },
+    startup: { ready: () => { MathJax.startup.defaultReady(); MathJax.startup.promise.then(() => document.body.classList.add('math-ready')); } }
+  };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" defer></script>
+<style>
+  :root {
+    --paper: #ffffff; --ink: #1c1f2b; --muted: #6b7084; --navy: #0b2a7a; --accent: #d9431a;
+    --rule: #e6e8ee; --hover: #f3f5fa;
+    --serif: "TeX Gyre Pagella", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --sans: "Fira Sans", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    color-scheme: light; box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --paper: #12151f; --ink: #e8eaf2; --muted: #9aa0b4; --navy: #a9bcff; --accent: #ff8a5c; --rule: #262b3b; --hover: #1b2030; color-scheme: dark; }
+  }
+  :root[data-theme="dark"] { --paper: #12151f; --ink: #e8eaf2; --muted: #9aa0b4; --navy: #a9bcff; --accent: #ff8a5c; --rule: #262b3b; --hover: #1b2030; color-scheme: dark; }
+  *, *::before, *::after { box-sizing: inherit; }
+  [hidden] { display: none !important; }
+  html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 64px); }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--serif); font-size: 1.125rem; line-height: 1.6; }
+  mjx-container { color: var(--ink); }
+  mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
+  button { font: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+  body:not(.math-ready) .needs-math { visibility: hidden; }
+
+  .topbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--paper); border-bottom: 1px solid var(--rule); }
+  body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); }
+  .topbar-inner { max-width: 46rem; margin: 0 auto; padding: .5rem 1.25rem; display: flex; align-items: center; gap: .75rem; font-family: var(--sans); font-size: .95rem; }
+  .home { display: inline-flex; align-items: center; justify-content: center; width: 2.4rem; height: 2.4rem; border-radius: 8px; color: var(--navy); text-decoration: none; }
+  .home:hover { background: var(--hover); }
+  .home svg { width: 1.35rem; height: 1.35rem; }
+  .topbar .title { color: var(--muted); margin-right: auto; }
+  .link { color: var(--navy); text-decoration: none; font-family: var(--sans); }
+  .link:hover { text-decoration: underline; }
+
+  .view { display: none; } .view.active { display: block; }
+  .wrap { max-width: 46rem; margin: 0 auto; padding: 0 1.25rem; }
+
+  /* Accueil */
+  h1 { font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.1; margin: 0 0 1.5rem; color: var(--navy); font-weight: 700; }
+  .plot { width: 100%; max-width: 34rem; height: auto; display: block; margin: 0 auto; }
+  .plot .axis { stroke: var(--muted); stroke-width: 1.2; }
+  .plot .grid { stroke: var(--rule); stroke-width: 1; }
+  .plot .diag { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 5; }
+  .plot .exp { stroke: var(--navy); stroke-width: 3; fill: none; }
+  .plot .ln { stroke: var(--accent); stroke-width: 3; fill: none; }
+  .plot text { font-family: var(--serif); font-style: italic; font-size: 17px; fill: var(--ink); }
+  .plot .lbl-exp { fill: var(--navy); } .plot .lbl-ln { fill: var(--accent); }
+  .plot .draw { stroke-dasharray: 900; stroke-dashoffset: 900; animation: draw 1.6s ease-out forwards; }
+  .plot .ln.draw { animation-delay: .5s; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @media (prefers-reduced-motion: reduce) { .plot .draw { animation: none; stroke-dashoffset: 0; } }
+  .btn { display: inline-block; cursor: pointer; font-family: var(--sans); font-weight: 500; font-size: 1rem; padding: .65rem 1.3rem; border-radius: 999px; text-decoration: none; border: 1.5px solid var(--navy); background: var(--navy); color: var(--paper); }
+  .btn:hover { filter: brightness(1.12); }
+
+  h2 { font-size: 1.35rem; color: var(--navy); margin: 0 0 .5rem; font-weight: 700; }
+  .memo { padding: 2.5rem 0 3rem; }
+  .memo h3 { font-family: var(--sans); font-size: .9rem; font-weight: 500; color: var(--muted); margin: 1.5rem 0 .25rem; }
+  .memo-row { display: grid; grid-template-columns: 9rem minmax(0, 1fr) auto; gap: 1rem; align-items: center; padding: .45rem 0; border-bottom: 1px solid var(--rule); }
+  .memo-row .name { font-size: .95rem; color: var(--muted); }
+  .memo-row .f { overflow-x: auto; }
+  .memo-row a { font-size: .85rem; }
+
+  /* Démonstrations */
+  .demo-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 2rem 0 .5rem; flex-wrap: wrap; }
+  .demo-head h1 { margin: 0; text-align: left; font-size: clamp(1.8rem, 4vw, 2.3rem); }
+  .textbtn { background: none; border: 0; padding: .2rem 0; cursor: pointer; color: var(--navy); font-family: var(--sans); font-size: .92rem; }
+  .textbtn:hover { text-decoration: underline; }
+  .textbtns { display: flex; gap: 1.25rem; }
+  .chap { border: 1px solid var(--rule); border-radius: 10px; margin: 1rem 0; }
+  .chap-h { margin: 0; font-size: 1.25rem; }
+  .chap-btn { width: 100%; display: flex; align-items: center; gap: .75rem; padding: 1rem 1.25rem; background: none; border: 0; border-radius: 10px; cursor: pointer; text-align: left; color: var(--navy); font-family: var(--serif); font-weight: 700; font-size: inherit; }
+  .chap-btn:hover { background: var(--hover); }
+  .chap-btn .num { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--navy); color: var(--paper); font-family: var(--sans); font-weight: 500; font-size: 1rem; }
+  .chap-title { flex: 1; }
+  .chap-count { font-family: var(--sans); font-weight: 400; font-size: .85rem; color: var(--muted); white-space: nowrap; }
+  .chev { flex: none; width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s ease; }
+  .chap-btn[aria-expanded="true"] .chev { transform: rotate(180deg); }
+  .chap-btn[aria-expanded="true"] { border-bottom: 1px solid var(--rule); border-radius: 10px 10px 0 0; }
+  .chap-body { padding: 0 1.25rem .5rem; }
+
+  .prop { padding: 1.25rem 0 .5rem; border-top: 1px solid var(--rule); }
+  .chap-body > .prop:first-child { border-top: 0; }
+  .prop-kind { display: flex; align-items: center; gap: .7rem; margin: 0 0 .5rem; }
+  .prop-kind .n { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 2.1rem; height: 2.1rem; padding: 0 .4rem; border: 2px solid var(--accent); border-radius: 8px; color: var(--accent); font-family: var(--sans); font-weight: 600; font-size: 1.05rem; line-height: 1; }
+  .prop-kind .label { display: flex; flex-direction: column; line-height: 1.25; }
+  .prop-kind .kind { font-family: var(--sans); font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .prop-kind .pname { font-weight: 700; font-size: 1.1rem; color: var(--ink); }
+  .prop p { margin: .3rem 0; }
+  .prop .stmt { margin: .25rem 0; overflow-x: auto; }
+  .prop .gloss { font-style: italic; color: var(--muted); }
+  .prop-actions { display: flex; gap: 1.25rem; margin: .4rem 0 .5rem; }
+
+  .proof { margin: .25rem 0 1rem; padding: .25rem 0 .25rem 1rem; border-left: 2px solid var(--navy); }
+  .proof p { margin: .4rem 0; }
+  .steps { display: grid; grid-template-columns: 2.2rem minmax(0, auto) minmax(0, 1fr); column-gap: .6rem; row-gap: .35rem; align-items: center; margin: .6rem 0; }
+  .step { display: contents; }
+  .step > * { transition: opacity .35s ease; }
+  .step.pending > * { opacity: 0; visibility: hidden; }
+  .step .op { text-align: right; }
+  .step .expr { overflow-x: auto; }
+  .step .why { font-family: var(--sans); font-size: .8rem; color: var(--muted); }
+  .qed { text-align: right; color: var(--navy); margin: .25rem 0 0; }
+  .stepper { display: flex; gap: 1rem; align-items: center; margin-top: .25rem; font-family: var(--sans); font-size: .85rem; color: var(--muted); }
+  .result { display: inline-block; border: 1px solid var(--navy); padding: 0 .5rem; border-radius: 3px; }
+  .end { height: 2rem; }
+  .site-footer { border-top: 1px solid var(--rule); margin-top: 1rem; padding: 1.25rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom, 0px)); text-align: center; font-family: var(--sans); font-size: .85rem; color: var(--muted); line-height: 1.5; }
+  .site-footer p { margin: 0; }
+
+
+
+  /* Accueil : page titre */
+  .hero { min-height: calc(100vh - 150px - env(safe-area-inset-top, 0px)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2rem; padding: 2rem 0; }
+  .hero-btns { display: flex; gap: .75rem; flex-wrap: wrap; justify-content: center; }
+  .btn.ghost { background: transparent; color: var(--navy); }
+
+  /* Nombre d'Euler */
+  .euler-formula { font-size: clamp(1.5rem, 4.5vw, 2.2rem); margin: .5rem 0 0; }
+  .question { border: 2px solid var(--navy); border-radius: 6px; padding: 1rem 1.25rem; margin: 1rem 0 1.75rem; font-size: 1.25rem; text-align: center; }
+  .conclusion { border-top: 1px solid var(--rule); margin-top: 2rem; padding-top: 1.25rem; font-size: 1.15rem; }
+  .conclusion p { margin: .4rem 0; }
+  .euler-formula mjx-container[display="true"] { margin: 0; }
+  .euler-fig { margin: 2rem 0 0; }
+  .eplot { width: 100%; height: auto; display: block; touch-action: manipulation; }
+  .eplot .frame { fill: none; stroke: var(--rule); }
+  .eplot .grid { stroke: var(--rule); stroke-width: 1; }
+  .eplot .tick { font-family: var(--sans); font-size: 12px; fill: var(--muted); }
+  .eplot .curve { stroke: var(--navy); stroke-width: 2.5; fill: none; }
+  .eplot .eline { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 6 5; }
+  .eplot .elabel { font-family: var(--serif); font-style: italic; font-size: 16px; fill: var(--accent); }
+  .eplot .hole { fill: var(--paper); stroke: var(--navy); stroke-width: 2; }
+  .eplot .ghost { fill: var(--navy); opacity: .25; }
+  .eplot .pt { fill: var(--accent); stroke: var(--paper); stroke-width: 2; }
+  .eplot .proj { stroke: var(--accent); stroke-width: 1; stroke-dasharray: 2 3; }
+  .eplot .zoom { font-family: var(--sans); font-size: 12px; fill: var(--muted); }
+  .eplot .ptlabel { font-family: var(--sans); font-size: 12px; fill: var(--accent); }
+  .readout { text-align: center; font-size: 1.4rem; margin: .5rem 0 1rem; min-height: 1.8em; }
+  .ok { color: var(--navy); font-weight: 700; }
+  .rest { color: var(--muted); }
+  .controls { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin: 0 0 .5rem; }
+  .seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 999px; padding: 2px; }
+  .seg button { border: 0; background: none; cursor: pointer; padding: .3rem .9rem; border-radius: 999px; font-family: var(--sans); font-size: .9rem; color: var(--muted); }
+  .seg button[aria-pressed="true"] { background: var(--navy); color: var(--paper); }
+  .etable { width: 100%; max-width: 26rem; margin: 0 auto; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .etable th { font-family: var(--sans); font-weight: 500; font-size: .85rem; color: var(--muted); text-align: right; padding: .4rem .6rem; border-bottom: 1px solid var(--rule); }
+  .etable td { text-align: right; padding: .4rem .6rem; border-bottom: 1px solid var(--rule); }
+  .etable tbody tr { cursor: pointer; }
+  .etable tbody tr:hover { background: var(--hover); }
+  .etable tbody tr[aria-selected="true"] { background: var(--hover); box-shadow: inset 3px 0 0 var(--accent); }
+  .etable .gap { color: var(--muted); font-size: .95rem; }
+  .table-wrap { overflow-x: auto; }
+  .euler-note { color: var(--muted); font-size: 1rem; margin: 1rem 0 0; }
+
+  @media (max-width: 640px) {
+    .chap-count, .topbar .title { display: none; }
+    .topbar-inner { justify-content: flex-start; }
+    .topbar .home { margin-right: auto; }
+    .chap-btn { padding: .85rem 1rem; line-height: 1.3; font-size: 1.1rem; }
+    .chap-body { padding: 0 1rem .5rem; }
+    .memo-row { grid-template-columns: minmax(0, 1fr) auto; }
+    .memo-row .name { grid-column: 1 / -1; margin-bottom: -.4rem; }
+    .steps { grid-template-columns: 1.6rem minmax(0, 1fr); }
+    .step .why { grid-column: 2; margin-top: -.2rem; margin-bottom: .2rem; }
+  }
+  @media print {
+    .topbar, .prop-actions, .stepper, .textbtns { display: none !important; }
+    .site-footer .credit { display: none; }
+    .proof[hidden], .chap-body[hidden] { display: block !important; }
+    .step.pending > * { opacity: 1 !important; visibility: visible !important; }
+    .prop { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="home" href="#accueil" aria-label="Accueil" title="Accueil">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+    </a>
+    <span class="title">Tome 7 : Fonctions transcendantes</span>
+    <a class="link" href="#demonstrations">Démonstrations</a>
+    <a class="link" href="#euler">Nombre d’Euler</a>
+  </div>
+</header>
+
+<main id="view-accueil" class="view">
+  <div class="wrap">
+    <section class="hero">
+      <svg class="plot" id="plot" viewBox="0 0 440 400" role="img" aria-label="Courbes de exp et ln, symétriques par rapport à la droite y = x"></svg>
+      <div class="hero-btns">
+        <a class="btn" href="#demonstrations">Démonstrations</a>
+        <a class="btn ghost" href="#euler">Nombre d’Euler</a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<main id="view-euler" class="view">
+  <div class="wrap">
+    <div class="demo-head"><h1>Nombre d’Euler</h1></div>
+    <div class="question needs-math">Que devient le nombre \((1+h)^{\frac{1}{h}}\) si \(h\) se rapproche de plus en plus de \(0\) ?</div>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Signe de h">
+        <button type="button" data-sign="1" aria-pressed="true">h &gt; 0</button>
+        <button type="button" data-sign="-1" aria-pressed="false">h &lt; 0</button>
+      </div>
+      <button class="textbtn" type="button" id="play">Lecture automatique</button>
+    </div>
+    <div class="table-wrap needs-math">
+      <table class="etable">
+        <thead><tr><th>\(h\)</th><th>\((1+h)^{\frac{1}{h}}\)</th></tr></thead>
+        <tbody id="ebody"></tbody>
+      </table>
+    </div>
+    <figure class="euler-fig">
+      <svg class="eplot" id="eplot" viewBox="0 0 560 340" role="img" aria-label="Courbe de f(h) = (1+h) puissance 1/h et droite y = e"></svg>
+      <figcaption class="readout needs-math" id="readout" aria-live="polite"></figcaption>
+    </figure>
+    <div class="conclusion needs-math">
+      <p>La limite vaut \(2{,}71828\ldots\)</p>
+      <p>On note ce nombre \(e\) et on l’appelle le <strong>nombre d’Euler</strong>.</p>
+      <p>Donc :</p>
+      <div class="euler-formula">\[e = \lim_{h \to 0} \,(1+h)^{\frac{1}{h}} \approx 2{,}71828\ldots\]</div>
+    </div>
+    <div class="end"></div>
+  </div>
+</main>
+
+<main id="view-demonstrations" class="view">
+  <div class="wrap">
+    <div class="demo-head">
+      <h1>Démonstrations</h1>
+      <div class="textbtns">
+        <button class="textbtn" type="button" id="show-all">Tout afficher</button>
+        <button class="textbtn" type="button" id="hide-all">Tout masquer</button>
+      </div>
+    </div>
+    <div id="demos" class="needs-math"></div>
+    <div class="end"></div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <p>© Luca Notarnicola <span aria-hidden="true">·</span> <span class="credit">Réalisé avec Claude</span></p>
+</footer>
+
+<script>
+const H = '\\(a > 0\\) et \\(a \\neq 1\\)';
+const chapters = [
+  {
+    num: 1, title: 'Propriétés des fonctions logarithmes',
+    props: [
+      {
+        id: 'p1', kind: 'Propriété', name: 'Propriété fondamentale des logarithmes',
+        statement: `<p>Soit ${H}. Pour tous \\(x, y > 0\\) :</p>
+          <div class="stmt">\\[\\log_a(x \\cdot y) = \\log_a(x) + \\log_a(y)\\]</div>
+          <p class="gloss">Un logarithme transforme un produit en une somme.</p>`,
+        intro: 'Posons :\\[\\begin{aligned} \\log_a(x) = r &\\iff x = a^r \\\\ \\log_a(y) = s &\\iff y = a^s \\end{aligned}\\]',
+        steps: [
+          ['', '\\log_a(x \\cdot y)'],
+          ['=', '\\log_a(a^r \\cdot a^s)'],
+          ['=', '\\log_a\\left(a^{r+s}\\right)', 'règle des puissances'],
+          ['=', 'r + s', 'définition du logarithme'],
+          ['=', '\\log_a(x) + \\log_a(y)']
+        ]
+      },
+      {
+        id: 'p2', kind: 'Propriété', name: 'Logarithme d’un quotient',
+        statement: `<p>Soit ${H}. Pour tous \\(x, y > 0\\) :</p>
+          <div class="stmt">\\[\\log_a\\left(\\frac{x}{y}\\right) = \\log_a(x) - \\log_a(y)\\]</div>
+          <p class="gloss">Un logarithme transforme un quotient en une différence.</p>`,
+        intro: 'Posons :\\[\\begin{aligned} \\log_a(x) = r &\\iff x = a^r \\\\ \\log_a(y) = s &\\iff y = a^s \\end{aligned}\\]',
+        steps: [
+          ['', '\\log_a\\left(\\frac{x}{y}\\right)'],
+          ['=', '\\log_a\\left(\\frac{a^r}{a^s}\\right)'],
+          ['=', '\\log_a\\left(a^{r-s}\\right)', 'règle des puissances'],
+          ['=', 'r - s', 'définition du logarithme'],
+          ['=', '\\log_a(x) - \\log_a(y)']
+        ]
+      },
+      {
+        id: 'p3', kind: 'Propriété', name: 'Logarithme d’une puissance',
+        statement: `<p>Soit ${H}. Pour tout \\(x > 0\\) et tout \\(r \\in \\mathbb{R}\\) :</p>
+          <div class="stmt">\\[\\log_a\\left(x^r\\right) = r \\cdot \\log_a(x)\\]</div>`,
+        intro: 'Posons \\(\\log_a(x) = y \\iff a^y = x\\).',
+        steps: [
+          ['', '\\log_a\\left(x^r\\right)'],
+          ['=', '\\log_a\\left(\\left(a^y\\right)^r\\right)'],
+          ['=', '\\log_a\\left(a^{r \\cdot y}\\right)', 'règle des puissances'],
+          ['=', 'r \\cdot y', 'définition du logarithme'],
+          ['=', 'r \\cdot \\log_a(x)']
+        ]
+      },
+      {
+        id: 'p4', kind: 'Conséquence', name: 'Logarithme d’un inverse',
+        statement: `<p>Soit ${H}. Pour tout \\(x > 0\\) :</p>
+          <div class="stmt">\\[\\log_a\\left(\\frac{1}{x}\\right) = -\\log_a(x)\\]</div>
+          <p class="gloss">Le logarithme d’un inverse est l’opposé du logarithme.</p>`,
+        intro: 'C’est la propriété 3 avec \\(r = -1\\).',
+        steps: [
+          ['', '\\log_a\\left(\\frac{1}{x}\\right)'],
+          ['=', '\\log_a\\left(x^{-1}\\right)'],
+          ['=', '(-1) \\cdot \\log_a(x)', 'propriété 3'],
+          ['=', '-\\log_a(x)']
+        ]
+      },
+      {
+        id: 'p5', kind: 'Conséquence', name: 'Logarithme d’une racine carrée',
+        statement: `<p>Soit ${H}. Pour tout \\(x > 0\\) :</p>
+          <div class="stmt">\\[\\log_a\\left(\\sqrt{x}\\right) = \\frac{1}{2}\\log_a(x)\\]</div>`,
+        intro: 'C’est la propriété 3 avec \\(r = \\frac{1}{2}\\).',
+        steps: [
+          ['', '\\log_a\\left(\\sqrt{x}\\right)'],
+          ['=', '\\log_a\\left(x^{\\frac{1}{2}}\\right)'],
+          ['=', '\\frac{1}{2}\\log_a(x)', 'propriété 3']
+        ]
+      }
+    ]
+  },
+  {
+    num: 2, title: 'Formules de changement de base',
+    props: [
+      {
+        id: 'p6', kind: 'Propriété', name: 'Changement de base pour les exponentielles',
+        statement: `<p>Soit \\(a > 0\\) et \\(a \\neq 1\\), soit \\(b > 0\\) et \\(b \\neq 1\\). Pour tout \\(x \\in \\mathbb{R}\\) :</p>
+          <div class="stmt">\\[a^x = b^{\\,x \\log_b(a)}\\]</div>
+          <p>En particulier : \\(a^x = e^{\\,x \\ln(a)}\\).</p>`,
+        intro: '',
+        steps: [
+          ['', 'a^x'],
+          ['=', 'b^{\\log_b\\left(a^x\\right)}', 'car \\(b^{\\log_b(u)} = u\\)'],
+          ['=', 'b^{\\,x \\log_b(a)}', 'logarithme d’une puissance']
+        ],
+        outro: 'Le cas particulier s’obtient en prenant \\(b = e\\).'
+      },
+      {
+        id: 'p7', kind: 'Propriété', name: 'Changement de base pour les logarithmes',
+        statement: `<p>Soit \\(a > 0\\) et \\(a \\neq 1\\), soit \\(b > 0\\) et \\(b \\neq 1\\). Pour tout \\(x > 0\\) :</p>
+          <div class="stmt">\\[\\log_a(x) = \\frac{\\log_b(x)}{\\log_b(a)}\\]</div>
+          <p>En particulier : \\(\\log_a(x) = \\dfrac{\\ln(x)}{\\ln(a)}\\).</p>`,
+        intro: '',
+        steps: [
+          ['', '\\log_a(x) = y'],
+          ['\\iff', 'a^y = x'],
+          ['\\iff', '\\log_b\\left(a^y\\right) = \\log_b(x)'],
+          ['\\iff', 'y \\cdot \\log_b(a) = \\log_b(x)', 'logarithme d’une puissance'],
+          ['\\iff', 'y = \\frac{\\log_b(x)}{\\log_b(a)}', '\\(\\log_b(a) \\neq 0\\) car \\(a \\neq 1\\)']
+        ],
+        outro: 'Donc <span class="result">\\(\\log_a(x) = \\dfrac{\\log_b(x)}{\\log_b(a)}\\)</span>. Le cas particulier s’obtient en prenant \\(b = e\\).'
+      }
+    ]
+    },
+  {
+    num: 3, title: 'Dérivée de la fonction logarithme népérien',
+    props: [
+      {
+        id: 'p8', kind: 'Propriété', name: 'Dérivée de la fonction logarithme népérien',
+        statement: `<p>La dérivée de la fonction logarithme népérien est la fonction inverse restreinte à \\(]0\\,;+\\infty[\\) :</p>
+          <div class="stmt">\\[\\forall x > 0, \\quad (\\ln(x))' = \\frac{1}{x}\\]</div>`,
+        intro: 'La fonction \\(\\exp\\) est dérivable sur \\(\\mathbb{R}\\) et \\(\\forall x \\in \\mathbb{R} : (e^x)\' = e^x \\neq 0\\). Sa réciproque, \\(\\ln\\), est donc dérivable sur \\(]0\\,;+\\infty[\\) et on a : \\(e^{\\ln(x)} = x\\).',
+        steps: [
+          ['', '\\left(e^{\\ln(x)}\\right)\' = (x)\''],
+          ['\\iff', 'e^{\\ln(x)} \\cdot (\\ln(x))\' = 1', 'dérivée d’une composée'],
+          ['\\iff', 'x \\cdot (\\ln(x))\' = 1', 'car \\(e^{\\ln(x)} = x\\)'],
+          ['\\iff', '(\\ln(x))\' = \\frac{1}{x}', 'car \\(x \\neq 0\\)']
+        ]
+      }
+    ]
+  }
+];
+const memo = [
+  { group: 'Propriétés', rows: [
+    ['Produit', '\\log_a(xy) = \\log_a(x) + \\log_a(y)', 'p1'],
+    ['Quotient', '\\log_a\\left(\\frac{x}{y}\\right) = \\log_a(x) - \\log_a(y)', 'p2'],
+    ['Puissance', '\\log_a\\left(x^r\\right) = r\\log_a(x)', 'p3'],
+    ['Inverse', '\\log_a\\left(\\frac{1}{x}\\right) = -\\log_a(x)', 'p4'],
+    ['Racine carrée', '\\log_a\\left(\\sqrt{x}\\right) = \\frac{1}{2}\\log_a(x)', 'p5']
+  ]},
+  { group: 'Changement de base', rows: [
+    ['Exponentielles', 'a^x = b^{\\,x\\log_b(a)} = e^{\\,x\\ln(a)}', 'p6'],
+    ['Logarithmes', '\\log_a(x) = \\frac{\\log_b(x)}{\\log_b(a)} = \\frac{\\ln(x)}{\\ln(a)}', 'p7']
+  ]},
+  { group: 'Dérivée', rows: [
+    ['Logarithme népérien', "(\\ln(x))' = \\frac{1}{x}", 'p8']
+  ]}
+];
+
+function renderMemo() {
+  document.getElementById('memo').innerHTML = memo.map(g => `
+    <h3>${g.group}</h3>
+    ${g.rows.map(([n, f, id]) => `
+      <div class="memo-row"><span class="name">${n}</span>
+        <span class="f">\\(${f}\\)</span>
+        <a class="link" href="#demonstrations" data-goto="${id}">Preuve</a></div>`).join('')}`).join('');
+}
+
+function renderDemos() {
+  let html = '';
+  chapters.forEach(ch => {
+    const nb = ch.props.length;
+    html += `<section class="chap">
+      <h2 class="chap-h"><button type="button" class="chap-btn" data-chap="${ch.num}" aria-expanded="false" aria-controls="chap-${ch.num}">
+        <span class="num">${ch.num}</span><span class="chap-title">${ch.title}</span>
+        <span class="chap-count">${nb} ${nb > 1 ? 'propriétés' : 'propriété'}</span>
+        <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button></h2>
+      <div class="chap-body" id="chap-${ch.num}" hidden>`;
+    ch.props.forEach(p => {
+      const n = p.id.slice(1);
+      html += `
+        <article class="prop" id="${p.id}">
+          <p class="prop-kind"><span class="n">${n}</span><span class="label"><span class="kind">${p.kind}</span><span class="pname">${p.name}</span></span></p>
+          ${p.statement}
+          <div class="prop-actions">
+            <button class="textbtn" type="button" data-toggle="${p.id}" aria-expanded="false" aria-controls="proof-${p.id}">Afficher la démonstration</button>
+            <button class="textbtn" type="button" data-stepmode="${p.id}">Pas à pas</button>
+          </div>
+          <section class="proof" id="proof-${p.id}" hidden>
+            ${p.intro ? `<p>${p.intro}</p>` : ''}
+            ${p.intro && p.intro.startsWith('Posons') ? '<p>Alors :</p>' : ''}
+            <div class="steps">
+              ${p.steps.map(([op, expr, why]) => `
+                <div class="step"><span class="op">${op ? `\\(${op}\\)` : ''}</span>
+                  <span class="expr">\\(\\displaystyle ${expr}\\)</span>
+                  <span class="why">${why || ''}</span></div>`).join('')}
+            </div>
+            ${p.outro ? `<p>${p.outro}</p>` : ''}
+            <p class="qed">∎</p>
+            <div class="stepper" hidden>
+              <button class="textbtn" type="button" data-next="${p.id}">Étape suivante</button>
+              <span data-count="${p.id}"></span>
+            </div>
+          </section>
+        </article>`;
+    });
+    html += `</div></section>`;
+  });
+  document.getElementById('demos').innerHTML = html;
+}
+
+function proofOf(id) { return document.getElementById('proof-' + id); }
+function tailOf(proof) { return proof.querySelectorAll('.qed, .steps ~ p:not(.qed)'); }
+function setOpen(id, open, stepMode = false) {
+  const proof = proofOf(id);
+  const btn = document.querySelector(`[data-toggle="${id}"]`);
+  proof.hidden = !open;
+  btn.setAttribute('aria-expanded', String(open));
+  btn.textContent = open ? 'Masquer la démonstration' : 'Afficher la démonstration';
+  const steps = [...proof.querySelectorAll('.step')];
+  const stepper = proof.querySelector('.stepper');
+  if (open && stepMode) {
+    steps.forEach((s, i) => s.classList.toggle('pending', i > 0));
+    tailOf(proof).forEach(el => el.hidden = true);
+    stepper.hidden = false; updateCount(id);
+  } else {
+    steps.forEach(s => s.classList.remove('pending'));
+    tailOf(proof).forEach(el => el.hidden = false);
+    stepper.hidden = true;
+  }
+}
+function updateCount(id) {
+  const proof = proofOf(id);
+  proof.querySelector(`[data-count="${id}"]`).textContent =
+    `Étape ${proof.querySelectorAll('.step:not(.pending)').length} sur ${proof.querySelectorAll('.step').length}`;
+}
+function nextStep(id) {
+  const proof = proofOf(id);
+  const next = proof.querySelector('.step.pending');
+  if (next) next.classList.remove('pending');
+  updateCount(id);
+  if (!proof.querySelector('.step.pending')) {
+    tailOf(proof).forEach(el => el.hidden = false);
+    proof.querySelector('.stepper').hidden = true;
+  }
+}
+function setChap(num, open) {
+  const btn = document.querySelector(`[data-chap="${num}"]`);
+  btn.setAttribute('aria-expanded', String(open));
+  document.getElementById('chap-' + num).hidden = !open;
+}
+function chapOf(id) { return chapters.find(c => c.props.some(p => p.id === id)).num; }
+function goTo(id) {
+  if (location.hash !== '#demonstrations') location.hash = 'demonstrations';
+  requestAnimationFrame(() => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    setChap(chapOf(id), true);
+    setOpen(id, true);
+    el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  });
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('button, a');
+  if (!t) return;
+  if (t.dataset.chap) { const n = t.dataset.chap; setChap(n, t.getAttribute('aria-expanded') !== 'true'); return; }
+  if (t.dataset.goto) { e.preventDefault(); goTo(t.dataset.goto); return; }
+  if (t.dataset.toggle) { const id = t.dataset.toggle; setOpen(id, proofOf(id).hidden); return; }
+  if (t.dataset.stepmode) { setOpen(t.dataset.stepmode, true, true); proofOf(t.dataset.stepmode).querySelector('[data-next]').focus(); return; }
+  if (t.dataset.next) { nextStep(t.dataset.next); return; }
+});
+const allIds = () => chapters.flatMap(c => c.props.map(p => p.id));
+document.getElementById('show-all').onclick = () => { chapters.forEach(c => setChap(c.num, true)); allIds().forEach(id => setOpen(id, true)); };
+document.getElementById('hide-all').onclick = () => { allIds().forEach(id => setOpen(id, false)); chapters.forEach(c => setChap(c.num, false)); };
+
+function drawPlot() {
+  const svg = document.getElementById('plot');
+  const W = 440, Hh = 400, xmin = -3.2, xmax = 5.2, ymin = -3.2, ymax = 4.8;
+  const X = x => (x - xmin) / (xmax - xmin) * W;
+  const Y = y => Hh - (y - ymin) / (ymax - ymin) * Hh;
+  let s = '';
+  for (let i = Math.ceil(xmin); i <= xmax; i++) if (i) s += `<line class="grid" x1="${X(i)}" y1="0" x2="${X(i)}" y2="${Hh}"/>`;
+  for (let j = Math.ceil(ymin); j <= ymax; j++) if (j) s += `<line class="grid" x1="0" y1="${Y(j)}" x2="${W}" y2="${Y(j)}"/>`;
+  s += `<line class="axis" x1="0" y1="${Y(0)}" x2="${W}" y2="${Y(0)}"/><line class="axis" x1="${X(0)}" y1="0" x2="${X(0)}" y2="${Hh}"/>`;
+  s += `<line class="diag" x1="${X(-3.2)}" y1="${Y(-3.2)}" x2="${X(4.8)}" y2="${Y(4.8)}"/>`;
+  let pe = '', pl = '';
+  for (let x = xmin; x <= Math.log(ymax); x += 0.02) pe += (pe ? 'L' : 'M') + X(x).toFixed(1) + ' ' + Y(Math.exp(x)).toFixed(1);
+  for (let x = Math.exp(ymin); x <= xmax; x += 0.01) pl += (pl ? 'L' : 'M') + X(x).toFixed(1) + ' ' + Y(Math.log(x)).toFixed(1);
+  s += `<path class="exp draw" d="${pe}"/><path class="ln draw" d="${pl}"/>`;
+  s += `<text class="lbl-exp" x="${X(1.7)}" y="${Y(3.6)}">y = eˣ</text>`;
+  s += `<text class="lbl-ln" x="${X(3.5)}" y="${Y(0.75)}">y = ln x</text>`;
+  s += `<text x="${X(3.65)}" y="${Y(4.3)}">y = x</text>`;
+  s += `<text x="${X(1) - 4}" y="${Y(0) + 20}">1</text><text x="${X(0) - 16}" y="${Y(1) + 6}">1</text>`;
+  svg.innerHTML = s;
+}
+
+
+/* ---------- Nombre d'Euler ---------- */
+const E = Math.E;
+const f = h => Math.pow(1 + h, 1 / h);
+const HS = [1, 0.5, 0.1, 0.01, 0.001, 0.0001, 0.00001, 0.000001];
+let sign = 1, sel = 0, view = null, anim = null, timer = null;
+const fr = (x, d) => x.toFixed(d).replace('.', ',').replace('-', '−');
+const fmtH = h => { const a = Math.abs(h); const d = Math.max(0, Math.ceil(-Math.log10(a) - 1e-9)); return (h < 0 ? '−' : '') + a.toFixed(d).replace('.', ','); };
+function isExact(v) { return Math.abs(v - Math.round(v * 1e10) / 1e10) < 1e-13; }
+function digits(v) {
+  const exact = isExact(v);
+  let vs = v.toFixed(10);
+  if (exact) vs = vs.replace(/\.?0+$/, '');
+  const es = E.toFixed(10);
+  let k = 0; while (k < vs.length && vs[k] === es[k]) k++;
+  const c = t => t.replace('.', ',');
+  return `<span class="ok">${c(vs.slice(0, k))}</span><span class="rest">${c(vs.slice(k))}</span>`;
+}
+function gapFmt(g) {
+  const sg = g < 0 ? '−' : '+', a = Math.abs(g);
+  if (a >= 0.1) return sg + a.toFixed(2).replace('.', ',');
+  const ex = Math.floor(Math.log10(a)), m = a / Math.pow(10, ex);
+  const sup = String(-ex).split('').map(c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('');
+  return `${sg}${m.toFixed(1).replace('.', ',')} · 10⁻${sup}`;
+}
+function hList() { return HS.map(h => sign * h).filter(h => h > -1); }
+function renderTable() {
+  const hs = hList();
+  document.getElementById('ebody').innerHTML = hs.map((h, i) => {
+    const v = f(h);
+    return `<tr tabindex="0" data-i="${i}" aria-selected="${i === sel}"><td>${fmtH(h)}</td><td>${digits(v)}</td></tr>`;
+  }).join('');
+}
+function targetView(h) {
+  const a = Math.abs(h);
+  let x0 = -2.2 * a, x1 = 2.2 * a;
+  if (x0 < -0.85) x0 = -0.85;
+  let lo = Infinity, hi = -Infinity;
+  for (let k = 0; k <= 60; k++) { const x = x0 + (x1 - x0) * k / 60; if (Math.abs(x) < 1e-12) continue; const y = f(x); lo = Math.min(lo, y); hi = Math.max(hi, y); }
+  lo = Math.min(lo, E); hi = Math.max(hi, E);
+  const pad = (hi - lo) * 0.15 || 1e-6;
+  return { x0, x1, y0: lo - pad, y1: hi + pad };
+}
+function niceStep(span) { const r = span / 5, p = Math.pow(10, Math.floor(Math.log10(r))), m = r / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; }
+function drawEuler() {
+  const v = view, svg = document.getElementById('eplot');
+  const W = 560, Hh = 340, L = 70, R = 18, T = 14, B = 34;
+  const X = x => L + (x - v.x0) / (v.x1 - v.x0) * (W - L - R);
+  const Y = y => T + (v.y1 - y) / (v.y1 - v.y0) * (Hh - T - B);
+  let s = `<defs><clipPath id="clip"><rect x="${L}" y="${T}" width="${W - L - R}" height="${Hh - T - B}"/></clipPath></defs>`;
+  const sx = niceStep(v.x1 - v.x0), sy = niceStep(v.y1 - v.y0);
+  const dx = Math.max(0, Math.ceil(-Math.log10(sx) - 1e-9)), dy = Math.max(0, Math.ceil(-Math.log10(sy) - 1e-9));
+  for (let x = Math.ceil(v.x0 / sx) * sx; x <= v.x1 + 1e-15; x += sx) {
+    s += `<line class="grid" x1="${X(x)}" y1="${T}" x2="${X(x)}" y2="${Hh - B}"/><text class="tick" x="${X(x)}" y="${Hh - B + 18}" text-anchor="middle">${fr(Math.abs(x) < sx / 1e6 ? 0 : x, dx)}</text>`;
+  }
+  for (let y = Math.ceil(v.y0 / sy) * sy; y <= v.y1 + 1e-15; y += sy) {
+    s += `<line class="grid" x1="${L}" y1="${Y(y)}" x2="${W - R}" y2="${Y(y)}"/><text class="tick" x="${L - 8}" y="${Y(y) + 4}" text-anchor="end">${fr(y, dy)}</text>`;
+  }
+  s += `<rect class="frame" x="${L}" y="${T}" width="${W - L - R}" height="${Hh - T - B}"/>`;
+  s += `<g clip-path="url(#clip)">`;
+  s += `<line class="eline" x1="${L}" y1="${Y(E)}" x2="${W - R}" y2="${Y(E)}"/>`;
+  let d = '', pen = false;
+  for (let k = 0; k <= 400; k++) {
+    const x = v.x0 + (v.x1 - v.x0) * k / 400;
+    if (x <= -1 || Math.abs(x) < (v.x1 - v.x0) * 1e-4) { pen = false; continue; }
+    d += (pen ? 'L' : 'M') + X(x).toFixed(2) + ' ' + Y(f(x)).toFixed(2); pen = true;
+  }
+  s += `<path class="curve" d="${d}"/>`;
+  hList().forEach((h, i) => { if (i !== sel) s += `<circle class="ghost" cx="${X(h)}" cy="${Y(f(h))}" r="3.5"/>`; });
+  s += `<circle class="hole" cx="${X(0)}" cy="${Y(E)}" r="5"/>`;
+  const h = hList()[sel], px = X(h), py = Y(f(h));
+  s += `<line class="proj" x1="${px}" y1="${py}" x2="${px}" y2="${Hh - B}"/><line class="proj" x1="${px}" y1="${py}" x2="${L}" y2="${py}"/>`;
+  s += `<circle class="pt" cx="${px}" cy="${py}" r="6"/>`;
+  s += `<text class="ptlabel" x="${px + (h > 0 ? 10 : -10)}" y="${h > 0 ? py - 10 : py + 20}" text-anchor="${h > 0 ? 'start' : 'end'}">h = ${fmtH(h)}</text>`;
+  const z = Math.round(1.7 / (v.x1 - v.x0));
+  if (z > 1) s += `<text class="zoom" x="${L + 8}" y="${T + 16}">zoom horizontal ×${z.toLocaleString('fr-FR')}</text>`;
+  s += `</g><text class="elabel" x="${W - R - 6}" y="${Y(E) - 6}" text-anchor="end">y = e</text>`;
+  svg.innerHTML = s;
+}
+function animateTo(t) {
+  if (!view || matchMedia('(prefers-reduced-motion: reduce)').matches) { view = t; drawEuler(); return; }
+  const from = { ...view }, start = performance.now(), dur = 700;
+  const lerpRange = (a0, a1, b0, b1, u) => { const ca = (a0 + a1) / 2, cb = (b0 + b1) / 2, wa = a1 - a0, wb = b1 - b0; const c = ca + (cb - ca) * u, w = Math.exp(Math.log(wa) + (Math.log(wb) - Math.log(wa)) * u); return [c - w / 2, c + w / 2]; };
+  cancelAnimationFrame(anim);
+  const step = now => {
+    let u = Math.min(1, (now - start) / dur); u = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+    const [x0, x1] = lerpRange(from.x0, from.x1, t.x0, t.x1, u), [y0, y1] = lerpRange(from.y0, from.y1, t.y0, t.y1, u);
+    view = { x0, x1, y0, y1 }; drawEuler();
+    if (u < 1) anim = requestAnimationFrame(step);
+  };
+  anim = requestAnimationFrame(step);
+}
+function select(i) {
+  sel = i;
+  document.querySelectorAll('#ebody tr').forEach(tr => tr.setAttribute('aria-selected', String(+tr.dataset.i === i)));
+  const h = hList()[i];
+  const ht = fmtH(h).replace('−', '-').replace(',', '{,}'), hp = h < 0 ? `(${ht})` : ht;
+  document.getElementById('readout').innerHTML = `Pour \\(h = ${ht}\\) : &nbsp; \\((1+h)^{\\frac{1}{h}} = \\left(1+${hp}\\right)^{\\frac{1}{${hp}}} ${isExact(f(h)) ? '=' : '\\approx'}\\) ${digits(f(h))}`;
+  if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([document.getElementById('readout')]).catch(() => {});
+  animateTo(targetView(h));
+}
+function stopPlay() { clearInterval(timer); timer = null; document.getElementById('play').textContent = 'Lecture automatique'; }
+document.getElementById('play').onclick = () => {
+  if (timer) { stopPlay(); return; }
+  document.getElementById('play').textContent = 'Pause';
+  select(0);
+  timer = setInterval(() => { if (sel >= hList().length - 1) { stopPlay(); return; } select(sel + 1); }, 1700);
+};
+document.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
+  stopPlay(); sign = +b.dataset.sign;
+  document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  sel = 0; renderTable(); select(0);
+});
+document.getElementById('ebody').addEventListener('click', e => { const tr = e.target.closest('tr'); if (tr) { stopPlay(); select(+tr.dataset.i); } });
+document.getElementById('ebody').addEventListener('keydown', e => {
+  const tr = e.target.closest('tr'); if (!tr) return;
+  let i = +tr.dataset.i;
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); stopPlay(); select(i); return; }
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault(); i = Math.max(0, Math.min(hList().length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)));
+    stopPlay(); select(i); document.querySelector(`#ebody tr[data-i="${i}"]`).focus();
+  }
+});
+
+function route() {
+  const h = location.hash.slice(1);
+  const name = ['demonstrations', 'euler'].includes(h) ? h : 'accueil';
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
+  document.querySelector('.site-footer').hidden = name !== 'accueil';
+  if (name !== 'euler') stopPlay();
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+
+setTimeout(() => document.body.classList.add('math-ready'), 3000);
+renderDemos();
+drawPlot();
+renderTable();
+select(0);
+route();
+</script>
+</body>
+</html>
